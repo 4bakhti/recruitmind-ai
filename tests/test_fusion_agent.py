@@ -160,7 +160,7 @@ class FuseTests(unittest.TestCase):
 
 
 def _fake_claude_response(text: str):
-    return SimpleNamespace(content=[SimpleNamespace(type="text", text=text)])
+    return SimpleNamespace(text=text)
 
 
 class EndToEndTests(unittest.TestCase):
@@ -181,7 +181,7 @@ class EndToEndTests(unittest.TestCase):
                      "agents.github_crawler_agent.fetch_github_profile",
                      return_value=FAKE_GITHUB_PROFILE.model_copy(deep=True),
                  ) as fetch:
-                get_client.return_value.messages.create.return_value = (
+                get_client.return_value.models.generate_content.return_value = (
                     _fake_claude_response(CLAUDE_JSON_RESPONSE)
                 )
                 candidate = fusion_agent.analyze_cv(cv_path)
@@ -213,7 +213,7 @@ class EndToEndTests(unittest.TestCase):
                      "agents.github_crawler_agent.fetch_github_profile",
                      return_value=None,
                  ):
-                get_client.return_value.messages.create.return_value = (
+                get_client.return_value.models.generate_content.return_value = (
                     _fake_claude_response(CLAUDE_JSON_RESPONSE)
                 )
                 candidate = fusion_agent.analyze_cv(cv_path)

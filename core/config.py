@@ -1,7 +1,9 @@
+import logging
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
+logger = logging.getLogger(__name__)
 
 class Settings:
     PROJECT_NAME: str = "RecruitMind AI"
@@ -22,7 +24,9 @@ class Settings:
             missing_keys.append("GEMINI_API_KEY")
             
         if not self.GITHUB_TOKEN:
-            missing_keys.append("Warning: GITHUB_TOKEN is missing. Agent 02 will be limited.")
+            logger.warning(
+                "GITHUB_TOKEN is missing. GitHub enrichment will use unauthenticated rate limits."
+            )
             
         if missing_keys:
             raise ValueError(f"🚨 Missing critical environment variables in .env file: {', '.join(missing_keys)}")

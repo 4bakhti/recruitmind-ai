@@ -49,7 +49,7 @@ def _fit(**overrides) -> JobFitResult:
 
 
 def _fake_claude_response(text: str):
-    return SimpleNamespace(content=[SimpleNamespace(type="text", text=text)])
+    return SimpleNamespace(text=text)
 
 
 class RecommendationThresholdTests(unittest.TestCase):
@@ -153,7 +153,7 @@ class MarkdownRenderTests(unittest.TestCase):
         fit = _fit(composite_score=81.0, gap_analysis=["FastAPI"])
 
         with patch.object(report_agent, "_get_client") as get_client:
-            get_client.return_value.messages.create.return_value = (
+            get_client.return_value.models.generate_content.return_value = (
                 _fake_claude_response("Jane Doe is a strong backend hire.")
             )
             report = report_agent.generate_report(candidate, job, fit)
@@ -177,7 +177,7 @@ class MarkdownRenderTests(unittest.TestCase):
         candidate = Candidate(name="Jane Doe")
         job = JobDescription(title="Backend Engineer")
         with patch.object(report_agent, "_get_client") as get_client:
-            get_client.return_value.messages.create.side_effect = (
+            get_client.return_value.models.generate_content.side_effect = (
                 RuntimeError("API down")
             )
             report = report_agent.generate_report(candidate, job, _fit())
@@ -266,10 +266,10 @@ class FullReportEndpointTests(unittest.TestCase):
                      "agents.github_crawler_agent.fetch_github_profile",
                      return_value=None,
                  ):
-                parse_client.return_value.messages.create.return_value = (
+                parse_client.return_value.models.generate_content.return_value = (
                     _fake_claude_response(CLAUDE_PARSE_RESPONSE)
                 )
-                report_client.return_value.messages.create.return_value = (
+                report_client.return_value.models.generate_content.return_value = (
                     _fake_claude_response(
                         "Jane Doe is a strong match. Hire her."
                     )

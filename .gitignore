@@ -8,3 +8,5 @@ env/
 
 .vscode/
 .idea/
+tmp/
+temp_cvs/

@@ -2,7 +2,10 @@ import asyncio
 import os
 import shutil
 import time
+from pathlib import Path
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
 from typing import List
@@ -23,9 +26,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.mount("/assets", StaticFiles(directory=Path(__file__).parent / "frontend" / "assets"), name="assets")
+
 # Ensure a temporary directory exists to hold uploaded CVs
 TEMP_DIR = "temp_cvs"
 os.makedirs(TEMP_DIR, exist_ok=True)
+
+
+@app.get("/", include_in_schema=False)
+def demo_page():
+    return FileResponse(Path(__file__).parent / "frontend" / "index.html")
 
 @app.get("/health")
 async def health_check():

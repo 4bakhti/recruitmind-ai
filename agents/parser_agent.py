@@ -1,17 +1,17 @@
-"""CV Parser Agent (Claude).
+"""CV Parser Agent (Gemini).
 
-Extracts raw text from a PDF or DOCX file, then asks Claude to structure it
-into the minimal `Candidate` model. Runs standalone — it only needs
-ANTHROPIC_API_KEY, not the Gemini/GitHub keys required by core.config.
+Extracts raw text from a PDF or DOCX file, then asks Gemini to structure it
+into the minimal `Candidate` model.
 """
 
 import json
 import logging
+import os
 from pathlib import Path
 
-import anthropic
 from docx import Document
 from dotenv import load_dotenv
+from google import genai
 from pydantic import ValidationError
 from pypdf import PdfReader
 
@@ -21,16 +21,16 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-MODEL = "claude-sonnet-4-6"
+MODEL = "gemini-2.5-flash"
 
-_client: anthropic.Anthropic | None = None
+_client: genai.Client | None = None
 
 
-def _get_client() -> anthropic.Anthropic:
+def _get_client() -> genai.Client:
     # Lazy so importing this module (e.g. in tests) never requires an API key
     global _client
     if _client is None:
-        _client = anthropic.Anthropic()
+        _client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     return _client
 
 
@@ -69,7 +69,7 @@ def _build_prompt(raw_text: str) -> str:
 
 
 def parse_cv_text(raw_text: str) -> Candidate | None:
-    """Send raw CV text to Claude and parse the response into a Candidate.
+    """Send raw CV text to Gemini and parse the response into a Candidate.
 
     Returns None on any failure (empty input, API error, bad JSON) — never
     raises.
@@ -79,12 +79,15 @@ def parse_cv_text(raw_text: str) -> Candidate | None:
         return None
 
     try:
-        response = _get_client().messages.create(
+        response = _get_client().models.generate_content(
             model=MODEL,
-            max_tokens=8192,
-            messages=[{"role": "user", "content": _build_prompt(raw_text)}],
+            contents=_build_prompt(raw_text),
+            config=genai.types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.1,
+            ),
         )
-        text = next(b.text for b in response.content if b.type == "text").strip()
+        text = (response.text or "").strip()
 
         # Defensive: tolerate markdown fences despite the prompt forbidding them
         if text.startswith("```"):
@@ -99,13 +102,10 @@ def parse_cv_text(raw_text: str) -> Candidate | None:
         return candidate
 
     except (json.JSONDecodeError, ValidationError, ValueError) as e:
-        logger.error("Failed to parse Claude response into Candidate: %s", e)
+        logger.error("Failed to parse Gemini response into Candidate: %s", e)
         return None
-    except anthropic.APIError as e:
-        logger.error("Claude API error: %s", e)
-        return None
-    except Exception:
-        logger.exception("Unexpected error while parsing CV")
+    except Exception as e:
+        logger.error("Gemini error while parsing CV: %s", e)
         return None
 
 

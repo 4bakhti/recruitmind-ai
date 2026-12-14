@@ -103,7 +103,23 @@ Copy `.env.example` to `.env` and fill in your keys:
 uvicorn main:app --reload
 ```
 
-Then open http://localhost:8000/docs for the interactive API docs.
+Open http://localhost:8000 for the demonstration frontend. Upload a PDF or
+DOCX CV, edit the prefilled job requirements, and select **Generate candidate
+report**. The page calls `/full-report` and displays the candidate summary,
+scores, matched and missing skills, strengths, and areas to review. You can
+download the generated Markdown report or inspect the structured response.
+
+The report also creates a downloadable cat reaction meme: Strong Fit uses a
+thumbs-up cat, Weak Fit uses a thumbs-down cat, and Possible Fit shows a neutral
+review card. AI-created photos are bundled in `frontend/assets`; the browser
+adds the candidate name, score, and caption locally without an image API call.
+
+The demo uses the Claude pipeline, so `ANTHROPIC_API_KEY` must be configured.
+The application's Gemini imports also require `GEMINI_API_KEY` at startup.
+GitHub enrichment is optional; `GITHUB_TOKEN` is not required. The first scoring
+run may take longer while the embedding model downloads.
+
+Interactive API docs remain available at http://localhost:8000/docs.
 
 ### Endpoints
 

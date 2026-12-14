@@ -3,7 +3,7 @@
 Turns a fused Candidate + JobFitResult into a CandidateReport. The split
 is strict and deliberate:
 
-- Claude writes ONLY the executive summary prose.
+- Gemini writes ONLY the executive summary prose.
 - Recommendation, strengths, risks, and the score breakdown are computed
   deterministically from the data, so reports stay consistent and
   auditable — the same inputs always produce the same assessment.
@@ -13,17 +13,21 @@ Rendering is Markdown for now; PDF export is a possible future step.
 
 import json
 import logging
+import os
 
-import anthropic
+from dotenv import load_dotenv
+from google import genai
 
 from agents.job_fit_agent import HARD_SKILL_WEIGHT, SEMANTIC_WEIGHT
 from models.candidate import Candidate
 from models.job_description import JobDescription, JobFitResult
 from models.report import CandidateReport, ScoreBreakdown
 
+load_dotenv()
+
 logger = logging.getLogger(__name__)
 
-MODEL = "claude-sonnet-4-6"
+MODEL = "gemini-2.5-flash"
 
 # Recommendation bands — tune here, nowhere else
 STRONG_FIT_THRESHOLD = 75.0
@@ -40,14 +44,14 @@ STRONG_GITHUB_STARS_THRESHOLD = 50
 LOW_HARD_SKILL_THRESHOLD = 50.0
 LOW_SEMANTIC_THRESHOLD = 40.0
 
-_client: anthropic.Anthropic | None = None
+_client: genai.Client | None = None
 
 
-def _get_client() -> anthropic.Anthropic:
+def _get_client() -> genai.Client:
     # Lazy so importing this module never requires an API key
     global _client
     if _client is None:
-        _client = anthropic.Anthropic()
+        _client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     return _client
 
 
@@ -190,14 +194,17 @@ def generate_executive_summary(
         candidate, job, fit, recommendation, strengths, risks
     )
     try:
-        response = _get_client().messages.create(
+        response = _get_client().models.generate_content(
             model=MODEL,
-            max_tokens=400,
-            messages=[{"role": "user", "content": prompt}],
+            contents=prompt,
+            config=genai.types.GenerateContentConfig(
+                temperature=0.2,
+            ),
         )
-        return next(
-            b.text for b in response.content if b.type == "text"
-        ).strip()
+        text = (response.text or "").strip()
+        if not text:
+            raise ValueError("Empty summary response from Gemini")
+        return text
     except Exception as e:
         logger.error("Executive summary generation failed: %s", e)
         return (

@@ -56,13 +56,13 @@ CLAUDE_JSON_RESPONSE = json.dumps(
 
 
 def _fake_response(text: str):
-    return SimpleNamespace(content=[SimpleNamespace(type="text", text=text)])
+    return SimpleNamespace(text=text)
 
 
 class ParseCvTextTests(unittest.TestCase):
     def test_parses_valid_json_into_candidate(self):
         with patch.object(parser_agent, "_get_client") as get_client:
-            get_client.return_value.messages.create.return_value = _fake_response(
+            get_client.return_value.models.generate_content.return_value = _fake_response(
                 CLAUDE_JSON_RESPONSE
             )
             candidate = parser_agent.parse_cv_text(SAMPLE_CV_TEXT)
@@ -79,7 +79,7 @@ class ParseCvTextTests(unittest.TestCase):
     def test_tolerates_markdown_fences(self):
         fenced = f"```json\n{CLAUDE_JSON_RESPONSE}\n```"
         with patch.object(parser_agent, "_get_client") as get_client:
-            get_client.return_value.messages.create.return_value = _fake_response(fenced)
+            get_client.return_value.models.generate_content.return_value = _fake_response(fenced)
             candidate = parser_agent.parse_cv_text(SAMPLE_CV_TEXT)
 
         self.assertIsNotNone(candidate)
@@ -87,7 +87,7 @@ class ParseCvTextTests(unittest.TestCase):
 
     def test_returns_none_on_invalid_json(self):
         with patch.object(parser_agent, "_get_client") as get_client:
-            get_client.return_value.messages.create.return_value = _fake_response(
+            get_client.return_value.models.generate_content.return_value = _fake_response(
                 "Sorry, I cannot parse this CV."
             )
             candidate = parser_agent.parse_cv_text(SAMPLE_CV_TEXT)

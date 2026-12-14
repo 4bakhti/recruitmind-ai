@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecruitMind AI · CV analysis</title>
+<style>
+:root{--ink:#16362f;--muted:#66766e;--line:#dce5df;--green:#21634d;--paper:#fff;--bg:#f3f6f2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,sans-serif}header{border-bottom:1px solid var(--line);background:white}nav{max-width:1140px;margin:auto;padding:20px 28px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:750;letter-spacing:-.7px}.brand span{color:#438265}.badge{font-size:12px;border:1px solid var(--line);padding:4px 10px;border-radius:20px}a{color:var(--green)}main{max-width:1140px;margin:42px auto;padding:0 28px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green);font-weight:750}h1{font-size:38px;line-height:1.2;letter-spacing:-1.4px;margin:10px 0}h2{font-size:19px;margin:0 0 16px}h3{font-size:13px;margin:22px 0 9px}p{margin:8px 0}.intro{color:var(--muted);max-width:640px}.layout{display:grid;grid-template-columns:390px 1fr;gap:24px;margin-top:30px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:25px}.step{font-size:11px;font-weight:750;color:var(--green);letter-spacing:1px;margin-bottom:6px}label{display:block;font-size:12px;font-weight:650;margin:17px 0 6px}input,textarea{font:inherit;width:100%;border:1px solid #cbd8cf;border-radius:7px;padding:10px 12px;background:#fff;color:var(--ink)}input:focus,textarea:focus{outline:2px solid #9cc4aa;outline-offset:2px}textarea{resize:vertical;min-height:100px}input[type=file]{padding:18px 12px;background:#f6f9f5;border-style:dashed;font-size:12px}button{font:inherit;cursor:pointer;border:0;border-radius:8px;background:var(--green);color:white;padding:12px 18px;font-weight:650}button:disabled{opacity:.6;cursor:wait}#submit{width:100%;margin-top:23px}.hint,.muted{font-size:12px;color:var(--muted)}.empty{min-height:390px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px}.empty-icon{font-size:30px;width:64px;height:64px;display:grid;place-items:center;background:#edf4ed;border-radius:18px;margin-bottom:15px}.empty p{max-width:330px;color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.metric{background:#f2f6f1;border-radius:10px;padding:13px}.number{display:block;font-size:27px;line-height:1.4;font-weight:700}.metric small{color:var(--muted);font-size:11px}.report-heading{display:flex;align-items:start;justify-content:space-between;gap:12px}.pill{font-size:11px;background:#e9f1e8;border-radius:20px;padding:5px 10px;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{font-size:12px;border-radius:5px;padding:4px 9px;background:#edf5ec}.chip.gap{background:#fbf0df;color:#7d571e}ul{padding-left:20px;margin:8px 0}li{margin:5px 0}#status{margin-top:12px;font-size:13px}#status.error{color:#ad3232}details{border-top:1px solid var(--line);margin-top:22px;padding-top:15px}summary{cursor:pointer;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;font-size:11px;background:#f5f7f4;padding:12px}.download{background:#edf3ed;color:var(--green);font-size:12px;padding:9px 14px;margin-top:20px}footer{font-size:11px;color:var(--muted);margin:22px 0 35px}#result[hidden],#empty[hidden]{display:none}@media(max-width:800px){.layout{grid-template-columns:1fr}main{margin-top:28px}h1{font-size:30px}.metrics{gap:6px}.metric{padding:10px}.card{padding:20px}nav{padding:16px 22px}}
+.meme-box{margin-top:24px;padding:18px;background:#f5f7f1;border:1px solid var(--line);border-radius:12px}.meme-box h3{margin:0 0 12px}.meme-box canvas{display:block;width:100%;max-width:340px;height:auto;border-radius:10px;margin:0 auto}.meme-box canvas[hidden]{display:none}.meme-box button{margin-top:10px}.meme-box button:disabled{cursor:default}.meme-box .hint{margin-top:10px}
+</style>
+</head>
+<body>
+<header><nav><div class="brand">RecruitMind <span>AI</span></div><div class="badge">Classroom demo</div></nav></header>
+<main>
+<div class="eyebrow">CV intelligence, made simple</div>
+<h1>From a CV to a clearer picture.</h1>
+<p class="intro">Upload a candidate’s CV, define the role, and generate a report with skill matches, gaps, and an AI-written summary.</p>
+<div class="layout">
+<section class="card"><div class="step">01 / THE INPUT</div><h2>Analyze a candidate</h2>
+<form id="form">
+<label for="cv">Candidate CV</label><input id="cv" name="file" type="file" accept=".pdf,.docx" required><p class="hint">PDF or Word document with selectable text.</p>
+<label for="title">Job title</label><input id="title" value="Backend Engineer" required maxlength="200">
+<label for="required">Required skills</label><input id="required" value="Python, FastAPI, SQL" required><p class="hint">Separate skills with commas.</p>
+<label for="preferred">Nice-to-have skills</label><input id="preferred" value="Docker">
+<label for="description">Job description</label><textarea id="description" required>Build and maintain Python REST APIs backed by SQL databases.</textarea>
+<button id="submit" type="submit">Generate candidate report ↗</button>
+<div id="status" role="status" aria-live="polite"></div>
+</form></section>
+<section class="card" id="report-panel" aria-busy="false">
+<div class="step">02 / THE REPORT</div>
+<div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">▤</div><h2>A little context. A useful report.</h2><p>Your candidate’s summary, skill matches, and fit breakdown will appear here.</p><p class="hint">Start with the fictional sample CV prepared for your demo.</p></div>
+<div id="result" hidden>
+<div class="report-heading"><div><h2 id="name"></h2><p id="contact" class="muted"></p></div><span id="recommendation" class="pill"></span></div>
+<div class="meme-box" id="meme-section">
+<h3>The cat’s reaction</h3>
+<canvas id="meme-canvas" role="img" hidden></canvas>
+<p id="meme-status" class="hint" role="status" aria-live="polite"></p>
+<button type="button" class="download" id="meme-download" disabled>Save this image</button>
+</div>
+<div class="metrics"><div class="metric"><span id="overall" class="number"></span><small>Overall fit / 100</small></div><div class="metric"><span id="skills-score" class="number"></span><small>Skill match / 100</small></div><div class="metric"><span id="semantic" class="number"></span><small>Semantic fit / 100</small></div></div>
+<h3>AI executive summary</h3><p id="summary"></p>
+<h3>Matched required skills</h3><div id="matches" class="chips"></div>
+<h3>Missing required skills</h3><div id="gaps" class="chips"></div>
+<h3>Strengths</h3><ul id="strengths"></ul>
+<h3>Areas to review</h3><ul id="risks"></ul>
+<p id="explanation" class="muted"></p>
+<button type="button" class="download" id="download">Download report (.md)</button>
+<details><summary>View structured API response</summary><pre id="json"></pre></details>
+</div></section>
+</div>
+<footer>For human review. Fit scores are heuristics, not hiring decisions. CV content is processed by the configured AI provider. <a href="/docs">Explore the API</a></footer>
+</main>
+<script src="/assets/meme.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const splitSkills = value => value.split(',').map(s => s.trim()).filter(Boolean);
+let report = null;
+function list(id, values, chips=false, gap=false) {
+  $(id).replaceChildren();
+  const items = values?.length ? values : ['None identified'];
+  items.forEach(value => {
+    const item = document.createElement(chips ? 'span' : 'li');
+    item.textContent = value;
+    if(chips) item.className = 'chip' + (gap ? ' gap' : '');
+    $(id).append(item);
+  });
+}
+$('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const file = $('cv').files[0];
+  if(!file) return;
+  if(!/\.(pdf|docx)$/i.test(file.name)) {
+    $('status').className='error'; $('status').textContent='Please choose a PDF or DOCX file.'; return;
+  }
+  if(!$('title').value.trim() || !splitSkills($('required').value).length || !$('description').value.trim()) {
+    $('status').className='error'; $('status').textContent='Please enter a job title, at least one required skill, and a description.'; return;
+  }
+  report=null; window.resetCandidateMeme(); $('result').hidden=true; $('empty').hidden=false;
+  $('submit').disabled=true; $('submit').textContent='Analyzing CV…';
+  $('report-panel').setAttribute('aria-busy','true');
+  $('status').className=''; $('status').textContent='Extracting the CV, comparing skills, and preparing your report. The first run may take a few minutes while the scoring model downloads.';
+  const form = new FormData(); form.append('file',file);
+  form.append('job_description',JSON.stringify({title:$('title').value.trim(),required_skills:splitSkills($('required').value),nice_to_have_skills:splitSkills($('preferred').value),description_text:$('description').value.trim()}));
+  try {
+    const response=await fetch('/full-report',{method:'POST',body:form});
+    let data;
+    try { data=await response.json(); } catch { throw new Error('The server returned an unreadable response. Check the server terminal and try again.'); }
+    if(!response.ok) throw new Error(typeof data.detail==='string' ? data.detail : 'The report could not be generated. Check your CV and server configuration, then try again.');
+    if(!data.candidate || !data.score_breakdown || !data.job_fit) throw new Error('The report response is incomplete. Please try again.');
+    report=data;
+    $('name').textContent=data.candidate.name || 'Unnamed candidate';
+    $('contact').textContent=[data.candidate.location,data.candidate.email].filter(Boolean).join(' · ');
+    $('recommendation').textContent=data.recommendation;
+    $('overall').textContent=data.score_breakdown.composite_score;
+    $('skills-score').textContent=data.score_breakdown.hard_skill_match_score;
+    $('semantic').textContent=data.score_breakdown.semantic_fit_score;
+    $('summary').textContent=data.executive_summary;
+    list('matches',data.job_fit.matched_required_skills,true);
+    list('gaps',data.job_fit.gap_analysis,true,true);
+    list('strengths',data.top_strengths); list('risks',data.top_risks);
+    $('explanation').textContent=data.job_fit.scoring_explanation || '';
+    $('json').textContent=JSON.stringify(data,null,2);
+    $('empty').hidden=true; $('result').hidden=false;
+    window.renderCandidateMeme(data);
+    $('status').textContent='Report ready. Review the results on the right.';
+  } catch(error) {
+    $('status').className='error';
+    $('status').textContent=error instanceof TypeError ? 'Could not reach the server. Make sure it is running, then try again.' : error.message;
+  } finally {
+    $('submit').disabled=false; $('submit').textContent='Generate candidate report ↗';
+    $('report-panel').setAttribute('aria-busy','false');
+  }
+});
+$('download').addEventListener('click',()=>{
+  if(!report) return;
+  const url=URL.createObjectURL(new Blob([report.report_markdown],{type:'text/markdown;charset=utf-8'}));
+  const link=document.createElement('a'); link.href=url; link.download='candidate-report.md'; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+</script>
+</body>
+</html>
